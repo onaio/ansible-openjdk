@@ -11,8 +11,14 @@
   vars:
     java_packages: ["{{ openjdk_package }}"]
 
+- name: Check whether the Java binary is installed
+  stat:
+    path: "{{ openjdk_bin_path }}"
+  register: openjdk_bin
+
+# Check mode does not install the package above, so the binary can be missing.
 - name: Make sure enketo_openjdk_bin_path is the default Java installation
   alternatives:
     name: java
     path: "{{ openjdk_bin_path }}"
-
+  when: openjdk_bin.stat.exists or not ansible_check_mode
